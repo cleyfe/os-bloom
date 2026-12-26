@@ -21,6 +21,7 @@ import logging
 from datetime import date, datetime, timezone
 
 from collector.config import AaveRefCfg, FundingRefCfg, PendleRefCfg, RefsCfg
+from collector.fetchers import jupiter
 from collector.http import GetText, PostJson
 from collector.store import Store
 
@@ -195,6 +196,13 @@ async def fetch_refs(refs: RefsCfg, store: Store, get_text: GetText, post_json: 
             log.warning("refs funding %s failed: %s", entry.symbol, exc)
             errors.append(f"funding {entry.symbol}: {exc}")
 
+    if refs.jupiter_usdc:
+        try:
+            fresh[jupiter.SERIES_ID] = await jupiter.fetch_usdc(get_text)
+        except Exception as exc:  # noqa: BLE001 — isolate the optional feed
+            log.warning("refs Jupiter USDC failed: %s", exc)
+            errors.append(f"Jupiter USDC: {exc}")
+
     if not fresh:
         raise RuntimeError(f"all refs sources failed: {'; '.join(errors)}")
 
@@ -206,6 +214,8 @@ async def fetch_refs(refs: RefsCfg, store: Store, get_text: GetText, post_json: 
     for entry in refs.pendle:
         order += [entry.implied_id, entry.underlying_id]
     order += [entry.id for entry in refs.funding]
+    if refs.jupiter_usdc:
+        order.append(jupiter.SERIES_ID)
 
     rows = []
     for row_id in order:

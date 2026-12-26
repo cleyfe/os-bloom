@@ -325,5 +325,6 @@ refs:              # RATE REFS panel: the comparables Midnight fixed rates are j
     - { chain_id: 8453, address: "0xa97bb0de338b23c088dba9bf8c948da726e49033",
         implied_id: pendle-pt-cbbtc-usdc, implied_label: "PENDLE PT",
         underlying_id: pendle-underlying-cbbtc-usdc, underlying_label: "PENDLE UNDERLY" }
+  jupiter_usdc: false  # optional Solana base APY via Bitpont, no API key
   funding:
     - { symbol: BTCUSDT, id: funding-binance-btc, label: "BTC FUND ANN" }

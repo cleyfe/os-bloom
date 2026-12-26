@@ -40,6 +40,9 @@ def create_app(store: Store, cfg: Config) -> FastAPI:
     for p in cfg.refs.pendle:
         ref_labels[p.implied_id] = p.implied_label
         ref_labels[p.underlying_id] = p.underlying_label
+    if cfg.refs.jupiter_usdc:
+        from collector.fetchers.jupiter import SERIES_ID, LABEL
+        ref_labels[SERIES_ID] = LABEL
     for f in cfg.refs.funding:
         ref_labels[f.id] = f.label
 
