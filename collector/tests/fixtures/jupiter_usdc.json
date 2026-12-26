@@ -1,0 +1,19 @@
+{
+  "stale": false,
+  "source": "DefiLlama",
+  "rows": [
+    {
+      "id": "solana:jupiter-lend:d783c8df-e2ed-44b4-8317-161ccc1b5f06",
+      "symbol": "USDC",
+      "tokens": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "baseApy": 4.29962,
+      "rewardApy": null,
+      "at": 1798276282879,
+      "category": "lend",
+      "network": "solana",
+      "protocol": "jupiter-lend"
+    }
+  ]
+}

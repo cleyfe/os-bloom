@@ -117,6 +117,7 @@ keyless.
 | [Pendle](https://www.pendle.finance/) | Implied APY and expiry | — |
 | [Binance](https://www.binance.com/) | BTC perpetual funding rate | — |
 | [DefiLlama](https://defillama.com/) | APY history backfill | — |
+| [Bitpont](https://www.bitpont.com/earn/solana/lend/) (DefiLlama data) | Optional Jupiter Lend USDC base APY on Solana. Set `refs.jupiter_usdc: true` for one filtered request per refs cycle. Excludes rewards. Chart history starts at activation. | — |
 | [Zyfai](https://zyf.ai/) | USDC opportunity tiers | — |
 | Public RPCs (Base, Ethereum, Arbitrum) | Aave reserve data, read-only `eth_call` | — |
 

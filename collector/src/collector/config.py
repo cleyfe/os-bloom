@@ -208,6 +208,7 @@ class RefsCfg:
     llama_chart: list[LlamaChartCfg]
     pendle: list[PendleRefCfg]
     funding: list[FundingRefCfg]
+    jupiter_usdc: bool = False
 
 
 @dataclass(frozen=True)
@@ -333,6 +334,7 @@ def load_config(path: str | Path) -> Config:
                 )
                 for p in raw["refs"]["pendle"]
             ],
+            jupiter_usdc=raw["refs"].get("jupiter_usdc") is True,
             funding=[
                 FundingRefCfg(symbol=f["symbol"], id=f["id"], label=f["label"])
                 for f in raw["refs"]["funding"]

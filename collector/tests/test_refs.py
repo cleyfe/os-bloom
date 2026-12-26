@@ -1,10 +1,12 @@
 import json
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
 from collector.config import AaveRefCfg, FundingRefCfg, LlamaChartCfg, PendleRefCfg, RefsCfg
+from collector.fetchers import jupiter
 from collector.fetchers.refs import (
     expiry_short,
     fetch_refs,
@@ -244,3 +246,46 @@ async def test_all_refs_sources_failed_raises(tmp_path):
     with pytest.raises(RuntimeError, match="all refs sources failed"):
         await fetch_refs(REFS, store, failing_get, failing_post)
     assert store.doc("rate_refs") is None
+
+
+async def test_jupiter_usdc_opt_in_and_history(tmp_path):
+    store = Store(tmp_path / "t.db")
+    calls = []
+
+    async def get(url, params=None):
+        if url != jupiter.URL:
+            return await fake_get(url, params)
+        calls.append(params)
+        data = json.loads((FIX / "jupiter_usdc.json").read_text())
+        data["rows"].insert(0, {"id": "different", "symbol": "USDC", "baseApy": 99})
+        return json.dumps(data)
+
+    await fetch_refs(REFS, store, get, fake_post)
+    assert not calls
+    await fetch_refs(replace(REFS, jupiter_usdc=True), store, get, fake_post)
+    assert calls == [{"network": "solana", "category": "lend", "protocol": "jupiter-lend", "q": "USDC"}]
+    row = store.doc("rate_refs").payload["rows"][-1]
+    assert row["id"] == jupiter.SERIES_ID
+    assert row["value_pct"] == pytest.approx(4.29962)
+    assert list(store.points("ref:" + jupiter.SERIES_ID).values()) == [row["value_pct"]]
+
+
+@pytest.mark.parametrize("bad", ["stale", "missing", "mint", "reward_only", "boolean"])
+async def test_jupiter_rejects_unusable_snapshot(bad):
+    async def get(url, params=None):
+        data = json.loads((FIX / "jupiter_usdc.json").read_text())
+        row = data["rows"][0]
+        if bad == "stale":
+            data["stale"] = True
+        elif bad == "missing":
+            data["rows"] = []
+        elif bad == "mint":
+            row["tokens"] = ["other"]
+        elif bad == "reward_only":
+            row.update(baseApy=None, apy=4.2, rewardApy=4.2)
+        else:
+            row["baseApy"] = True
+        return json.dumps(data)
+
+    with pytest.raises(ValueError):
+        await jupiter.fetch_usdc(get)
